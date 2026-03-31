@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Nihon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-ink: #141414;
+      --paper: #f2e9d8;
+      --paper-deep: #e7dbc3;
+      --accent-red: #b22222;
+      --accent-gold: #c8a951;
+      --ink-soft: #2f2c27;
+      --ok: #2f9e44;
+      --bad: #c92a2a;
+      --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Zen Kaku Gothic New", sans-serif;
+      color: #1b1b1b;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(200, 169, 81, 0.2), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(178, 34, 34, 0.16), transparent 45%),
+        linear-gradient(145deg, #121212, #1f1a15);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: min(920px, 100%);
+      background: linear-gradient(135deg, rgba(242, 233, 216, 0.98), rgba(231, 219, 195, 0.96));
+      border: 2px solid rgba(200, 169, 81, 0.45);
+      border-radius: 20px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .app::before,
+    .app::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      opacity: 0.45;
+      z-index: 0;
+    }
+
+    .app::before {
+      inset: 0;
+      background-image: linear-gradient(45deg, transparent 48%, rgba(178, 34, 34, 0.08) 49%, transparent 52%);
+      background-size: 18px 18px;
+    }
+
+    .app::after {
+      width: 260px;
+      height: 260px;
+      right: -90px;
+      top: -90px;
+      border: 2px solid rgba(178, 34, 34, 0.25);
+      border-radius: 50%;
+    }
+
+    .screen {
+      display: none;
+      position: relative;
+      z-index: 1;
+      padding: 36px 26px;
+      animation: fadeIn 380ms ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .title-main {
+      margin: 0;
+      font-family: "Shippori Mincho", serif;
+      font-size: clamp(2rem, 7vw, 4.2rem);
+      letter-spacing: 0.05em;
+      text-align: center;
+      color: var(--bg-ink);
+      text-shadow: 1px 1px 0 rgba(200, 169, 81, 0.4);
+    }
+
+    .title-sub {
+      margin: 14px 0 0;
+      text-align: center;
+      font-size: clamp(1rem, 3.2vw, 1.3rem);
+      color: #3a3328;
+    }
+
+    .home-wrap {
+      min-height: 480px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+      align-items: center;
+      background: linear-gradient(135deg, rgba(242, 233, 216, 0.92), rgba(231, 219, 195, 0.9));
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .home-hero {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .home-hero canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+    }
+
+    .home-hero img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0; /* dipakai hanya untuk diolah jadi transparan di canvas */
+      pointer-events: none;
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: "Zen Kaku Gothic New", sans-serif;
+      transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.16);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-red), #8d1f1f);
+      color: #fff8e9;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #2f2c27, #181613);
+      color: #f8efe0;
+    }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+
+    .quiz-card {
+      background: rgba(255, 250, 239, 0.92);
+      border: 1px solid rgba(47, 44, 39, 0.2);
+      border-radius: 16px;
+      padding: 18px;
+      min-height: 370px;
+      display: grid;
+      gap: 14px;
+      grid-template-rows: auto auto 1fr auto;
+    }
+
+    .question-text {
+      margin: 0;
+      font-size: clamp(1.08rem, 3vw, 1.35rem);
+      font-weight: 700;
+      color: #261f17;
+      line-height: 1.5;
+    }
+
+    .image-wrap {
+      width: 100%;
+      min-height: 180px;
+      border-radius: 14px;
+      border: 1px solid rgba(47, 44, 39, 0.2);
+      overflow: hidden;
+      background: #d4ccb9;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .image-wrap.visible {
+      display: flex;
+    }
+
+    .image-wrap img {
+      width: 100%;
+      height: 100%;
+      max-height: 290px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .choice {
+      width: 100%;
+      border: 1px solid rgba(47, 44, 39, 0.27);
+      border-radius: 12px;
+      background: #fff7e9;
+      color: #2b241a;
+      text-align: left;
+      padding: 12px 14px;
+      font-size: 0.98rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .choice:hover:not(:disabled) {
+      transform: translateX(3px);
+      background: #fff3dc;
+      border-color: rgba(47, 44, 39, 0.5);
+    }
+
+    .choice:disabled {
+      cursor: default;
+      opacity: 1;
+    }
+
+    .choice.correct {
+      background: rgba(47, 158, 68, 0.15);
+      border-color: rgba(47, 158, 68, 0.6);
+      color: #1f6b2f;
+    }
+
+    .choice.wrong {
+      background: rgba(201, 42, 42, 0.15);
+      border-color: rgba(201, 42, 42, 0.56);
+      color: #8f1e1e;
+    }
+
+    .feedback {
+      min-height: 24px;
+      font-weight: 700;
+      color: #3b3328;
+      margin-top: 2px;
+    }
+
+    .feedback.ok {
+      color: var(--ok);
+    }
+
+    .feedback.bad {
+      color: var(--bad);
+    }
+
+    .next-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+
+    .hidden {
+      visibility: hidden;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(5px);
+    }
+
+    .show {
+      visibility: visible;
+      pointer-events: auto;
+      opacity: 1;
+      transform: translateY(0);
+      transition: 220ms ease;
+    }
+
+    .results-wrap {
+      min-height: 450px;
+      display: grid;
+      place-content: center;
+      gap: 16px;
+      text-align: center;
+    }
+
+    .results-title {
+      margin: 0;
+      font-family: "Shippori Mincho", serif;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      color: #241d15;
+    }
+
+    .score-line {
+      margin: 0;
+      font-size: 1.12rem;
+      color: #342b1f;
+      font-weight: 700;
+    }
+
+    .result-note {
+      margin: 2px 0 10px;
+      font-size: 1rem;
+      color: #453a2c;
+    }
+
+    .pulse {
+      animation: pulse 340ms ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 12px;
+      }
+
+      .screen {
+        padding: 24px 16px;
+      }
+
+      .home-wrap {
+        min-height: 400px;
+      }
+
+      .quiz-card {
+        min-height: 420px;
+      }
+
+      .quiz-top {
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-live="polite">
+    <section class="screen active" id="screen-home">
+      <div class="home-wrap">
+        <h1 class="title-main" aria-hidden="true" style="position:absolute;opacity:0;pointer-events:none;">Quiz Nihon</h1>
+        <p class="title-sub" aria-hidden="true" style="position:absolute;opacity:0;pointer-events:none;">「あなたの知識を試そう！」</p>
+        <div class="home-hero">
+          <img id="home-hero-img" src="./quiz.png" alt="Quiz Nihon" />
+          <canvas id="home-hero-canvas" aria-hidden="true"></canvas>
+        </div>
+        <button class="btn btn-primary" id="start-btn">はじめる</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-quiz">
+      <div class="quiz-top">
+        <div id="progress-label">Soal 1 / 5</div>
+        <div id="score-label">Skor: 0</div>
+      </div>
+
+      <article class="quiz-card" id="quiz-card">
+        <p class="question-text" id="question-text"></p>
+        <div class="image-wrap" id="image-wrap">
+          <img id="question-image" alt="Ilustrasi soal" />
+        </div>
+        <div class="choices" id="choices-wrap"></div>
+        <p class="feedback" id="feedback"></p>
+      </article>
+
+      <div class="next-wrap">
+        <button class="btn btn-secondary hidden" id="next-btn">次へ / Next</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-result">
+      <div class="results-wrap">
+        <h2 class="results-title">結果 / Hasil</h2>
+        <p class="score-line" id="correct-line">✅ Correct: 0 / 5</p>
+        <p class="score-line" id="wrong-line">❌ Wrong: 0 / 5</p>
+        <p class="result-note" id="result-note"></p>
+        <button class="btn btn-primary" id="back-btn">トップへ戻る</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const QUESTION_BANK = [
+      {
+        question: "Apa arti kata Jepang 'mizu' (水)?",
+        image: null,
+        choices: ["Api", "Air", "Angin", "Tanah"],
+        answer: 1
+      },
+      {
+        question: "Huruf hiragana untuk bunyi 'a' adalah...",
+        image: null,
+        choices: ["ア", "あ", "オ", "か"],
+        answer: 1
+      },
+      {
+        question: "Gunung tertinggi di Jepang adalah...",
+        image: "https://upload.wikimedia.org/wikipedia/commons/1/12/Mount_Fuji_from_Hakone.jpg",
+        choices: ["Gunung Aso", "Gunung Takao", "Gunung Fuji", "Gunung Haku"],
+        answer: 2
+      },
+      {
+        question: "Sushi tradisional biasanya menggunakan bahan utama...",
+        image: "https://upload.wikimedia.org/wikipedia/commons/6/60/Sushi_platter.jpg",
+        choices: ["Nasi berbumbu cuka", "Roti gandum", "Jagung rebus", "Mie soba"],
+        answer: 0
+      },
+      {
+        question: "Ibu kota Jepang adalah...",
+        image: null,
+        choices: ["Osaka", "Kyoto", "Sapporo", "Tokyo"],
+        answer: 3
+      },
+      {
+        question: "Kuil merah terkenal dengan ribuan torii berada di...",
+        image: "https://upload.wikimedia.org/wikipedia/commons/0/0e/Fushimi_Inari-taisha_Kyoto_Japan.jpg",
+        choices: ["Nara", "Kyoto", "Nagoya", "Kobe"],
+        answer: 1
+      },
+      {
+        question: "Apa arti 'arigatou' (ありがとう)?",
+        image: null,
+        choices: ["Selamat pagi", "Maaf", "Terima kasih", "Sampai jumpa"],
+        answer: 2
+      },
+      {
+        question: "Katakana biasanya dipakai untuk...",
+        image: null,
+        choices: ["Kata serapan asing", "Nama zaman feodal", "Puisi klasik", "Kaligrafi tinta"],
+        answer: 0
+      },
+      {
+        question: "Apa nama kereta cepat Jepang?",
+        image: "https://upload.wikimedia.org/wikipedia/commons/8/8e/Tokaido_Shinkansen_N700A.jpg",
+        choices: ["Metroline", "Shinkansen", "Skyrail", "Nihon Express"],
+        answer: 1
+      },
+      {
+        question: "Festival bunga sakura biasa disebut...",
+        image: null,
+        choices: ["Matsuri Yuki", "Hanabi", "Hanami", "Kagura"],
+        answer: 2
+      },
+      {
+        question: "Samurai mengikuti kode etik yang dikenal sebagai...",
+        image: null,
+        choices: ["Bushido", "Kabuki", "Bonsai", "Onigiri"],
+        answer: 0
+      },
+      {
+        question: "Makanan Jepang berbentuk bola nasi isi ini bernama...",
+        image: "https://upload.wikimedia.org/wikipedia/commons/6/61/Onigiri.jpg",
+        choices: ["Takoyaki", "Onigiri", "Tempura", "Dango"],
+        answer: 1
+      },
+      {
+        question: "Dalam bahasa Jepang, angka 'ni' berarti...",
+        image: null,
+        choices: ["Satu", "Dua", "Tiga", "Empat"],
+        answer: 1
+      },
+      {
+        question: "Kota yang dikenal sebagai bekas ibu kota kuno Jepang adalah...",
+        image: null,
+        choices: ["Kyoto", "Yokohama", "Fukuoka", "Sendai"],
+        answer: 0
+      },
+      {
+        question: "Karakter Jepang yang dipinjam dari Tiongkok disebut...",
+        image: null,
+        choices: ["Romaji", "Kana", "Kanji", "Furigana"],
+        answer: 2
+      },
+      {
+        question: "Apa nama seni melipat kertas dari Jepang?",
+        image: "https://upload.wikimedia.org/wikipedia/commons/e/e0/Origami-crane.jpg",
+        choices: ["Ikebana", "Shodo", "Origami", "Kendo"],
+        answer: 2
+      },
+      {
+        question: "Bela diri modern Jepang yang menekankan lemparan adalah...",
+        image: null,
+        choices: ["Judo", "Aikido", "Karate", "Kyudo"],
+        answer: 0
+      },
+      {
+        question: "Apa arti ucapan 'ohayou gozaimasu'?",
+        image: null,
+        choices: ["Selamat malam", "Selamat pagi", "Selamat makan", "Permisi"],
+        answer: 1
+      },
+      {
+        question: "Kimono secara tradisional dikenakan dengan ikat pinggang bernama...",
+        image: "https://upload.wikimedia.org/wikipedia/commons/3/3e/Kimono_and_obi.jpg",
+        choices: ["Hakama", "Tabi", "Obi", "Yukata"],
+        answer: 2
+      },
+      {
+        question: "Pulau terbesar di Jepang adalah...",
+        image: null,
+        choices: ["Hokkaido", "Shikoku", "Honshu", "Kyushu"],
+        answer: 2
+      },
+      {
+        question: "Manga adalah istilah Jepang untuk...",
+        image: null,
+        choices: ["Animasi TV", "Komik", "Novel sejarah", "Lagu pop"],
+        answer: 1
+      },
+      {
+        question: "Papan permainan strategi klasik Jepang bernama...",
+        image: null,
+        choices: ["Mahjong", "Go", "Shogi", "Reversi"],
+        answer: 2
+      },
+      {
+        question: "Apa nama sup berbasis miso yang populer di Jepang?",
+        image: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Miso_Soup_001.jpg",
+        choices: ["Sukiyaki", "Miso shiru", "Udon", "Chawanmushi"],
+        answer: 1
+      },
+      {
+        question: "Kata Jepang 'inu' (犬) berarti...",
+        image: null,
+        choices: ["Kucing", "Burung", "Ikan", "Anjing"],
+        answer: 3
+      },
+      {
+        question: "Tokyo Tower terinspirasi desain menara dari kota...",
+        image: "https://upload.wikimedia.org/wikipedia/commons/9/9e/Tokyo_Tower_and_around_Skyscrapers.jpg",
+        choices: ["London", "Paris", "New York", "Roma"],
+        answer: 1
+      }
+    ];
+
+    const SESSION_LENGTH = 5;
+    const LABELS = ["A", "B", "C", "D"];
+
+    const screenHome = document.getElementById("screen-home");
+    const screenQuiz = document.getElementById("screen-quiz");
+    const screenResult = document.getElementById("screen-result");
+
+    const startBtn = document.getElementById("start-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const backBtn = document.getElementById("back-btn");
+
+    const progressLabel = document.getElementById("progress-label");
+    const scoreLabel = document.getElementById("score-label");
+    const questionText = document.getElementById("question-text");
+    const imageWrap = document.getElementById("image-wrap");
+    const questionImage = document.getElementById("question-image");
+    const choicesWrap = document.getElementById("choices-wrap");
+    const feedback = document.getElementById("feedback");
+    const quizCard = document.getElementById("quiz-card");
+
+    const correctLine = document.getElementById("correct-line");
+    const wrongLine = document.getElementById("wrong-line");
+    const resultNote = document.getElementById("result-note");
+
+    let currentSession = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+    const correctAudio = new Audio("./benar.mp3.mpeg");
+    const wrongAudio = new Audio("./salah.mp3.mpeg");
+    let audioCtx = null;
+
+    correctAudio.preload = "auto";
+    wrongAudio.preload = "auto";
+
+    const homeHeroImg = document.getElementById("home-hero-img");
+    const homeHeroCanvas = document.getElementById("home-hero-canvas");
+
+    function stripImageBackgroundToTransparent(imgEl, canvasEl, opts = {}) {
+      const ctx = canvasEl.getContext("2d");
+      if (!ctx) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const targetW = Math.max(1, Math.round(canvasEl.clientWidth * dpr));
+      const targetH = Math.max(1, Math.round(canvasEl.clientHeight * dpr));
+      canvasEl.width = targetW;
+      canvasEl.height = targetH;
+
+      const w = imgEl.naturalWidth;
+      const h = imgEl.naturalHeight;
+      if (!w || !h) return;
+
+      const tolerance = typeof opts.tolerance === "number" ? opts.tolerance : 35;
+      const tolSq = tolerance * tolerance;
+      const minBright = typeof opts.minBright === "number" ? opts.minBright : 140;
+
+      const off = document.createElement("canvas");
+      off.width = w;
+      off.height = h;
+      const offCtx = off.getContext("2d", { willReadFrequently: true });
+      if (!offCtx) return;
+
+      offCtx.drawImage(imgEl, 0, 0, w, h);
+      const imageData = offCtx.getImageData(0, 0, w, h);
+      const data = imageData.data;
+
+      const samples = [
+        [0, 0],
+        [w - 1, 0],
+        [0, h - 1],
+        [w - 1, h - 1],
+        [Math.floor(w * 0.5), 0],
+        [Math.floor(w * 0.5), h - 1]
+      ];
+
+      let bgR = 0,
+        bgG = 0,
+        bgB = 0;
+      for (const [sx, sy] of samples) {
+        const i = (sy * w + sx) * 4;
+        bgR += data[i];
+        bgG += data[i + 1];
+        bgB += data[i + 2];
+      }
+      bgR /= samples.length;
+      bgG /= samples.length;
+      bgB /= samples.length;
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          const a = data[i + 3];
+          if (a === 0) continue;
+
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+
+          const dr = r - bgR;
+          const dg = g - bgG;
+          const db = b - bgB;
+
+          const bright = (r + g + b) / 3;
+          if (bright >= minBright && dr * dr + dg * dg + db * db <= tolSq) {
+            data[i + 3] = 0;
+          }
+        }
+      }
+
+      offCtx.putImageData(imageData, 0, 0);
+
+      ctx.clearRect(0, 0, targetW, targetH);
+      ctx.drawImage(off, 0, 0, w, h, 0, 0, targetW, targetH);
+    }
+
+    if (homeHeroImg && homeHeroCanvas) {
+      const init = () => {
+        // Pakai natural aspect-ratio biar tinggi container mengikuti gambar.
+        const hero = homeHeroImg.closest(".home-hero");
+        if (hero && homeHeroImg.naturalWidth && homeHeroImg.naturalHeight) {
+          hero.style.aspectRatio = `${homeHeroImg.naturalWidth}/${homeHeroImg.naturalHeight}`;
+        }
+
+        requestAnimationFrame(() => {
+          stripImageBackgroundToTransparent(homeHeroImg, homeHeroCanvas, {
+            tolerance: 40,
+            minBright: 130
+          });
+          homeHeroImg.style.display = "none";
+        });
+      };
+
+      if (homeHeroImg.complete) init();
+      else homeHeroImg.addEventListener("load", init, { once: true });
+    }
+
+    function switchScreen(target) {
+      screenHome.classList.remove("active");
+      screenQuiz.classList.remove("active");
+      screenResult.classList.remove("active");
+      target.classList.add("active");
+    }
+
+    function shuffleArray(list) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function createSessionQuestions() {
+      return shuffleArray(QUESTION_BANK).slice(0, SESSION_LENGTH);
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone({ freq = 440, duration = 0.15, type = "sine", gain = 0.16, when = 0 }) {
+      const osc = audioCtx.createOscillator();
+      const amp = audioCtx.createGain();
+      const start = audioCtx.currentTime + when;
+      const end = start + duration;
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+
+      amp.gain.setValueAtTime(0.0001, start);
+      amp.gain.exponentialRampToValueAtTime(gain, start + 0.02);
+      amp.gain.exponentialRampToValueAtTime(0.0001, end);
+
+      osc.connect(amp);
+      amp.connect(audioCtx.destination);
+
+      osc.start(start);
+      osc.stop(end + 0.02);
+    }
+
+    function playFileSfx(audioEl) {
+      audioEl.currentTime = 0;
+      audioEl.play().catch(() => {});
+    }
+
+    function playCorrectSfx() {
+      playFileSfx(correctAudio);
+    }
+
+    function playWrongSfx() {
+      playFileSfx(wrongAudio);
+    }
+
+    function playCompleteSfx() {
+      ensureAudio();
+      playTone({ freq: 523, duration: 0.1, type: "triangle", gain: 0.12, when: 0.02 });
+      playTone({ freq: 659, duration: 0.12, type: "triangle", gain: 0.12, when: 0.14 });
+      playTone({ freq: 784, duration: 0.14, type: "triangle", gain: 0.12, when: 0.28 });
+      playTone({ freq: 1046, duration: 0.22, type: "sine", gain: 0.13, when: 0.44 });
+    }
+
+    function renderQuestion() {
+      const item = currentSession[currentIndex];
+      answered = false;
+
+      progressLabel.textContent = `Soal ${currentIndex + 1} / ${SESSION_LENGTH}`;
+      scoreLabel.textContent = `Skor: ${score}`;
+      questionText.textContent = item.question;
+      feedback.textContent = "";
+      feedback.className = "feedback";
+      nextBtn.classList.remove("show");
+      nextBtn.classList.add("hidden");
+
+      if (item.image) {
+        questionImage.src = item.image;
+        questionImage.alt = `Gambar untuk soal ${currentIndex + 1}`;
+        imageWrap.classList.add("visible");
+      } else {
+        questionImage.removeAttribute("src");
+        questionImage.alt = "";
+        imageWrap.classList.remove("visible");
+      }
+
+      choicesWrap.innerHTML = "";
+      item.choices.forEach((choice, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "choice";
+        btn.type = "button";
+        btn.textContent = `${LABELS[idx]}. ${choice}`;
+        btn.addEventListener("click", () => handleChoice(idx));
+        choicesWrap.appendChild(btn);
+      });
+    }
+
+    function revealAnswer(chosenIndex) {
+      const item = currentSession[currentIndex];
+      const choiceButtons = [...choicesWrap.querySelectorAll(".choice")];
+      const isCorrect = chosenIndex === item.answer;
+      answered = true;
+
+      choiceButtons.forEach((button, idx) => {
+        button.disabled = true;
+        if (idx === item.answer) {
+          button.classList.add("correct");
+        }
+      });
+
+      if (!isCorrect && choiceButtons[chosenIndex]) {
+        choiceButtons[chosenIndex].classList.add("wrong");
+      }
+
+      if (isCorrect) {
+        score += 1;
+        scoreLabel.textContent = `Skor: ${score}`;
+        feedback.textContent = "Benar! よくできました。";
+        feedback.classList.add("ok");
+        playCorrectSfx();
+      } else {
+        const correctText = item.choices[item.answer];
+        feedback.textContent = `Salah. Jawaban benar: ${LABELS[item.answer]}. ${correctText}`;
+        feedback.classList.add("bad");
+        playWrongSfx();
+      }
+
+      quizCard.classList.remove("pulse");
+      void quizCard.offsetWidth;
+      quizCard.classList.add("pulse");
+
+      if (currentIndex === SESSION_LENGTH - 1) {
+        setTimeout(playCompleteSfx, 340);
+      }
+
+      nextBtn.classList.remove("hidden");
+      nextBtn.classList.add("show");
+    }
+
+    function handleChoice(index) {
+      if (answered) return;
+      revealAnswer(index);
+    }
+
+    function showResults() {
+      const wrong = SESSION_LENGTH - score;
+      correctLine.textContent = `✅ Correct: ${score} / ${SESSION_LENGTH}`;
+      wrongLine.textContent = `❌ Wrong: ${wrong} / ${SESSION_LENGTH}`;
+
+      if (score === 5) {
+        resultNote.textContent = "Sugoi! Nilai sempurna! 🌸";
+      } else if (score >= 3) {
+        resultNote.textContent = "Bagus! Pengetahuanmu tentang Jepang kuat.";
+      } else {
+        resultNote.textContent = "Terus belajar, pasti makin jago! がんばって！";
+      }
+
+      switchScreen(screenResult);
+    }
+
+    function nextQuestion() {
+      if (!answered) return;
+      if (currentIndex < SESSION_LENGTH - 1) {
+        currentIndex += 1;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function resetGame() {
+      currentSession = [];
+      currentIndex = 0;
+      score = 0;
+      answered = false;
+      feedback.textContent = "";
+      feedback.className = "feedback";
+      nextBtn.classList.remove("show");
+      nextBtn.classList.add("hidden");
+      choicesWrap.innerHTML = "";
+      imageWrap.classList.remove("visible");
+    }
+
+    function startGame() {
+      ensureAudio();
+      resetGame();
+      currentSession = createSessionQuestions();
+      switchScreen(screenQuiz);
+      renderQuestion();
+    }
+
+    startBtn.addEventListener("click", startGame);
+    nextBtn.addEventListener("click", nextQuestion);
+    backBtn.addEventListener("click", () => {
+      resetGame();
+      switchScreen(screenHome);
+    });
+  </script>
+</body>
+</html>
