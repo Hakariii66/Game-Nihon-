@@ -29,14 +29,148 @@
       min-height: 100vh;
       font-family: "Zen Kaku Gothic New", sans-serif;
       color: #1b1b1b;
+      position: relative;
       background:
-        radial-gradient(circle at 15% 20%, rgba(200, 169, 81, 0.2), transparent 40%),
-        radial-gradient(circle at 80% 80%, rgba(178, 34, 34, 0.16), transparent 45%),
-        linear-gradient(145deg, #121212, #1f1a15);
+        radial-gradient(ellipse 70% 55% at 15% 25%, rgba(200, 169, 81, 0.22), transparent 55%),
+        radial-gradient(ellipse 60% 50% at 85% 70%, rgba(178, 34, 34, 0.18), transparent 52%),
+        linear-gradient(128deg, #12100c, #2a1816, #14120f, #1f1514, #12100c);
+      background-size: 100% 100%, 100% 100%, 320% 320%;
+      background-position: 0 0, 0 0, 0% 50%;
+      animation: bgDrift 20s ease-in-out infinite;
       display: flex;
       justify-content: center;
       align-items: center;
       padding: 24px;
+    }
+
+    .page-bg-fx {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sakura-petal {
+      position: absolute;
+      top: -24px;
+      width: 12px;
+      height: 12px;
+      background: radial-gradient(ellipse 70% 70% at 35% 32%, #ffe8f0, #f0a0b8 58%, rgba(240, 160, 184, 0.15) 78%);
+      border-radius: 62% 38% 54% 46%;
+      opacity: 0.62;
+      filter: blur(0.25px);
+      animation-name: sakuraFall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      animation-duration: var(--dur, 14s);
+      animation-delay: var(--delay, 0s);
+      left: var(--x, 50%);
+    }
+
+    @keyframes bgDrift {
+      0%, 100% {
+        background-position: 0 0, 0 0, 0% 42%;
+      }
+      50% {
+        background-position: 0 0, 0 0, 100% 58%;
+      }
+    }
+
+    @keyframes bgPulse {
+      0%, 100% {
+        opacity: 0.14;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.28;
+        transform: scale(1.06);
+      }
+    }
+
+    .page-bg-fx::before {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background:
+        radial-gradient(ellipse 45% 40% at 70% 20%, rgba(200, 169, 81, 0.2), transparent 60%),
+        radial-gradient(ellipse 50% 45% at 20% 80%, rgba(178, 34, 34, 0.14), transparent 58%);
+      animation: bgPulse 9s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .gold-mote {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff6d8, rgba(200, 169, 81, 0.85) 45%, transparent 72%);
+      box-shadow: 0 0 14px rgba(200, 169, 81, 0.55);
+      opacity: 0;
+      animation-name: moteRise;
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: infinite;
+      animation-duration: var(--dur, 12s);
+      animation-delay: var(--delay, 0s);
+      left: var(--x, 40%);
+      bottom: -8px;
+    }
+
+    @keyframes moteRise {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.7);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.85;
+      }
+      88% {
+        opacity: 0.55;
+      }
+      100% {
+        transform: translate3d(var(--dx, 12vw), -105vh, 0) scale(1.05);
+        opacity: 0;
+      }
+    }
+
+    .sakura-petal.is-small {
+      width: 8px;
+      height: 8px;
+      opacity: 0.48;
+      filter: blur(0.35px);
+    }
+
+    .sakura-petal.is-drift {
+      animation-duration: var(--dur, 11s);
+      animation-name: sakuraDrift;
+    }
+
+    @keyframes sakuraDrift {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.58;
+      }
+      100% {
+        transform: translate3d(var(--drift, 22vw), 100vh, 0) rotate(-260deg);
+        opacity: 0.25;
+      }
+    }
+
+    @keyframes sakuraFall {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.65;
+      }
+      100% {
+        transform: translate3d(var(--drift, 18vw), 110vh, 0) rotate(300deg);
+        opacity: 0.35;
+      }
     }
 
     .app {
@@ -47,6 +181,42 @@
       box-shadow: var(--card-shadow);
       overflow: hidden;
       position: relative;
+      z-index: 1;
+    }
+
+    .app.fx-correct {
+      animation: ringCorrect 0.95s ease-out;
+    }
+
+    .app.fx-wrong {
+      animation: pulseWrong 0.7s ease-out;
+    }
+
+    @keyframes ringCorrect {
+      0% {
+        box-shadow: var(--card-shadow);
+      }
+      40% {
+        box-shadow:
+          0 0 0 6px rgba(47, 158, 68, 0.45),
+          0 26px 58px rgba(47, 158, 68, 0.22);
+      }
+      100% {
+        box-shadow: var(--card-shadow);
+      }
+    }
+
+    @keyframes pulseWrong {
+      0%, 100% {
+        box-shadow: var(--card-shadow);
+        filter: brightness(1);
+      }
+      45% {
+        box-shadow:
+          0 0 0 5px rgba(201, 42, 42, 0.48),
+          0 22px 52px rgba(201, 42, 42, 0.22);
+        filter: brightness(0.96);
+      }
     }
 
     .app::before,
@@ -185,10 +355,10 @@
       border: 1px solid rgba(47, 44, 39, 0.2);
       border-radius: 16px;
       padding: 18px;
-      min-height: 370px;
+      min-height: 320px;
       display: grid;
       gap: 14px;
-      grid-template-rows: auto auto 1fr auto;
+      grid-template-rows: auto auto minmax(0, auto) 1fr auto;
     }
 
     .question-text {
@@ -201,14 +371,16 @@
 
     .image-wrap {
       width: 100%;
-      min-height: 180px;
+      min-height: 0;
+      max-height: min(232px, 34vh);
       border-radius: 14px;
       border: 1px solid rgba(47, 44, 39, 0.2);
       overflow: hidden;
-      background: #d4ccb9;
+      background: #ebe4d8;
       display: none;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .image-wrap.visible {
@@ -217,9 +389,11 @@
 
     .image-wrap img {
       width: 100%;
-      height: 100%;
-      max-height: 290px;
-      object-fit: cover;
+      max-width: 100%;
+      height: auto;
+      max-height: min(220px, 32vh);
+      object-fit: contain;
+      object-position: center;
       display: block;
     }
 
@@ -271,6 +445,8 @@
       font-weight: 700;
       color: #3b3328;
       margin-top: 2px;
+      font-size: 0.95rem;
+      line-height: 1.5;
     }
 
     .feedback.ok {
@@ -375,13 +551,34 @@
   </style>
 </head>
 <body>
+  <div class="page-bg-fx" aria-hidden="true">
+    <span class="sakura-petal" style="--x: 5%; --delay: 0s; --dur: 13s; --drift: 14vw"></span>
+    <span class="sakura-petal is-small" style="--x: 12%; --delay: 1.2s; --dur: 10s; --drift: -10vw"></span>
+    <span class="sakura-petal" style="--x: 22%; --delay: 2s; --dur: 16s; --drift: -8vw"></span>
+    <span class="sakura-petal is-drift" style="--x: 31%; --delay: 0.4s; --dur: 12s; --drift: 18vw"></span>
+    <span class="sakura-petal" style="--x: 41%; --delay: 1s; --dur: 14s; --drift: 20vw"></span>
+    <span class="sakura-petal is-small" style="--x: 49%; --delay: 3.5s; --dur: 11s; --drift: -16vw"></span>
+    <span class="sakura-petal" style="--x: 58%; --delay: 4s; --dur: 17s; --drift: -14vw"></span>
+    <span class="sakura-petal is-drift" style="--x: 66%; --delay: 2.2s; --dur: 15s; --drift: 9vw"></span>
+    <span class="sakura-petal" style="--x: 73%; --delay: 0.5s; --dur: 15s; --drift: 10vw"></span>
+    <span class="sakura-petal is-small" style="--x: 81%; --delay: 2.8s; --dur: 9s; --drift: -20vw"></span>
+    <span class="sakura-petal" style="--x: 88%; --delay: 3s; --dur: 18s; --drift: -18vw"></span>
+    <span class="sakura-petal is-drift" style="--x: 94%; --delay: 1.6s; --dur: 14s; --drift: 11vw"></span>
+    <span class="gold-mote" style="--x: 9%; --delay: 0s; --dur: 11s; --dx: 6vw"></span>
+    <span class="gold-mote" style="--x: 24%; --delay: 1.5s; --dur: 13s; --dx: -8vw"></span>
+    <span class="gold-mote" style="--x: 38%; --delay: 3s; --dur: 12s; --dx: 14vw"></span>
+    <span class="gold-mote" style="--x: 52%; --delay: 0.8s; --dur: 14s; --dx: -5vw"></span>
+    <span class="gold-mote" style="--x: 67%; --delay: 2.2s; --dur: 10s; --dx: 9vw"></span>
+    <span class="gold-mote" style="--x: 78%; --delay: 4s; --dur: 15s; --dx: -11vw"></span>
+    <span class="gold-mote" style="--x: 91%; --delay: 2s; --dur: 12s; --dx: 7vw"></span>
+  </div>
   <main class="app" aria-live="polite">
     <section class="screen active" id="screen-home">
       <div class="home-wrap">
         <h1 class="title-main" aria-hidden="true" style="position:absolute;opacity:0;pointer-events:none;">Quiz Nihon</h1>
         <p class="title-sub" aria-hidden="true" style="position:absolute;opacity:0;pointer-events:none;">「あなたの知識を試そう！」</p>
         <div class="home-hero">
-          <img id="home-hero-img" src="./quiz.png" alt="Quiz Nihon" />
+          <img id="home-hero-img" src="./Asset/Gambar/Home Screen/quiz.png" alt="Quiz Nihon" />
           <canvas id="home-hero-canvas" aria-hidden="true"></canvas>
         </div>
         <button class="btn btn-primary" id="start-btn">はじめる</button>
@@ -422,159 +619,275 @@
   <script>
     const QUESTION_BANK = [
       {
-        question: "Apa arti kata Jepang 'mizu' (水)?",
+        question:
+          "Struktur bangunan pada gambar tersebut merupakan ikon spiritual Jepang yang biasanya menandai pintu masuk ke sebuah...",
+        image: "./Asset/Gambar/Soal/Torii gate.jpg.jpeg",
+        choices: ["Istana Kaisar", "Stasiun Kereta", "Kuil Shinto (Jinja)", "Benteng Pertahanan"],
+        answer: 2,
+        explain:
+          "Torii adalah gerbang khas Shinto yang menandai masuknya ke area suci kuil (jinja), berbeda dari istana atau benteng."
+      },
+      {
+        question:
+          "Makanan pada gambar ini sangat populer di dunia. Apa elemen khas yang membedakannya dari \"Udon\"?",
+        image: "./Asset/Gambar/Soal/Ramen.jpg.jpeg",
+        choices: [
+          "Rasanya yang selalu manis",
+          "Jenis mie yang lebih tipis dan kenyal",
+          "Penggunaan nasi di dalamnya",
+          "Hanya boleh dimakan saat musim panas"
+        ],
+        answer: 1,
+        explain:
+          "Ramen memakai mie gandum yang relatif tipis dan kenyal dengan kaldu kental; udon umumnya lebih tebal dan teksturnya lebih lunak."
+      },
+      {
+        question:
+          "Pakaian tradisional pada gambar di atas biasanya dikenakan saat festival musim panas (Matsuri). Apa nama pakaian tersebut?",
+        image: "./Asset/Gambar/Soal/Yukata.webp",
+        choices: ["Hakama", "Kimono Sutra", "Kigurumi", "Yukata"],
+        answer: 3,
+        explain:
+          "Yukata adalah kimono ringan dari katun yang sering dipakai di matsuri musim panas dan biasanya dipadukan dengan obi simpel."
+      },
+      {
+        question:
+          "Patung anjing pada gambar ini merupakan simbol kesetiaan yang terletak di distrik...",
+        image: "./Asset/Gambar/Soal/Hanchiko shibuya.webp",
+        choices: ["Akihabara", "Shibuya", "Shinjuku", "Harajuku"],
+        answer: 1,
+        explain:
+          "Hachiko adalah anjing setia yang menunggu majikannya di Stasiun Shibuya; patungnya menjadi titik kumpul ikonik di distrik itu."
+      },
+      {
+        question:
+          "Patung kucing pada gambar ini dipercaya membawa keberuntungan, terutama dalam hal...",
+        image: "./Asset/Gambar/Soal/Maneki neko cat.jpg.jpeg",
+        choices: ["Kemenangan Perang", "Kelulusan Ujian", "Bisnis dan Kekayaan", "Kesehatan Keluarga"],
+        answer: 2,
+        explain:
+          "Maneki-neko mengangkat cakar sebagai lambang menarik rezeki; sering dipajang di toko untuk simbol bisnis yang ramai."
+      },
+      {
+        question:
+          "Gunung pada gambar di atas adalah gunung tertinggi di Jepang yang bernama...",
+        image: "./Asset/Gambar/Soal/Fuji mountain.jpg.jpeg",
+        choices: ["Gunung Kita", "Gunung Aso", "Gunung Takao", "Gunung Fuji"],
+        answer: 3,
+        explain:
+          "Gunung Fuji (Fujisan) adalah puncak tertinggi Jepang dan simbol negara yang sering tampil dalam seni serta kebudayaan."
+      },
+      {
+        question:
+          "Jenis penyajian sushi pada gambar di atas, di mana irisan ikan diletakkan di atas kepalan nasi, disebut...",
+        image: "./Asset/Gambar/Soal/Nigiri sushi.jpg.jpeg",
+        choices: ["Nigiri", "Temaki", "Maki", "Sashimi"],
+        answer: 0,
+        explain:
+          "Nigiri sushi menyajikan potongan ikan atau seafood di atas kepalan nasi vinegared; maki digulung nori, sashimi tanpa nasi."
+      },
+      {
+        question:
+          "Transportasi cepat pada gambar di atas dikenal di seluruh dunia dengan nama...",
+        image: "./Asset/Gambar/Soal/Shinkansen.jpeg",
+        choices: ["Monorail", "Shinkansen", "Maglev", "TGV"],
+        answer: 1,
+        explain:
+          "Shinkansen adalah jaringan kereta kecepatan tinggi Jepang yang terkenal akan ketepatan waktu dan kenyamanan."
+      },
+      {
+        question:
+          "Boneka pada gambar di atas digunakan untuk membantu seseorang mencapai impian. Apa yang harus dilakukan jika target tercapai?",
+        image: "./Asset/Gambar/Soal/Daruma doll.jpeg",
+        choices: [
+          "Membuangnya ke sungai",
+          "Memberikannya kepada orang lain",
+          "Menggambar mata keduanya",
+          "Membakar bonekanya segera"
+        ],
+        answer: 2,
+        explain:
+          "Tradisi daruma: satu mata diisi saat menetapkan target; kedua mata dilengkapi sebagai tanda target tercapai."
+      },
+      {
+        question:
+          "Alat musik tradisional Jepang dengan tiga dawai pada gambar di atas disebut...",
+        image: "./Asset/Gambar/Soal/Shamisen.png",
+        choices: ["Biwa", "Shamisen", "Koto", "Taiko"],
+        answer: 1,
+        explain:
+          "Shamisen memiliki tiga senar dan dimainkan dengan pemetik besar (bachi), lazim di musik rakyat dan kabuki."
+      },
+      {
+        question:
+          "Jajanan kaki lima pada gambar ini biasanya berisi potongan...",
+        image: "./Asset/Gambar/Soal/Takoyaki.jpeg",
+        choices: ["Ayam", "Udang", "Keju saja", "Gurita"],
+        answer: 3,
+        explain:
+          "Takoyaki berarti ‘gorengan gurita’: adonan dengan potongan tako (gurita) dan topping khas Osaka."
+      },
+      {
+        question:
+          "Olahraga tradisional pada gambar ini menggunakan pedang bambu yang disebut...",
+        image: "./Asset/Gambar/Soal/Kendo.jpg.jpeg",
+        choices: ["Kunai", "Shinai", "Bokken", "Wakizashi"],
+        answer: 1,
+        explain:
+          "Shinai adalah pedang bambu fleksibel untuk latihan dan pertandingan kendo; bokken kayu dipakai di latihan lain."
+      },
+      {
+        question:
+          'Istilah "Otaku" di Jepang awalnya memiliki konotasi negatif yang merujuk pada seseorang yang...',
         image: null,
-        choices: ["Api", "Air", "Angin", "Tanah"],
-        answer: 1
+        choices: [
+          "Gemar mengoleksi barang antik",
+          "Atlet olahraga tradisional",
+          "Mahir dalam membuat animasi",
+          "Sangat terobsesi pada hobi tertentu hingga jarang bersosialisasi"
+        ],
+        answer: 3,
+        explain:
+          "‘Otaku’ awalnya menyoroti orang yang terlalu menggeluti hobi (anime, komputer, dll.) hingga terlihat menyendiri dari kehidupan sosial."
       },
       {
-        question: "Huruf hiragana untuk bunyi 'a' adalah...",
+        question:
+          'Siapakah pencipta manga "One Piece" yang memegang rekor penjualan tertinggi di dunia?',
         image: null,
-        choices: ["ア", "あ", "オ", "か"],
-        answer: 1
+        choices: ["Masashi Kishimoto", "Eiichiro Oda", "Hajime Isayama", "Tite Kubo"],
+        answer: 1,
+        explain:
+          "Eiichiro Oda adalah pengarang One Piece sejak 1997; karyanya termasuk manga terlaris sepanjang masa."
       },
       {
-        question: "Gunung tertinggi di Jepang adalah...",
-        image: "https://upload.wikimedia.org/wikipedia/commons/1/12/Mount_Fuji_from_Hakone.jpg",
-        choices: ["Gunung Aso", "Gunung Takao", "Gunung Fuji", "Gunung Haku"],
-        answer: 2
-      },
-      {
-        question: "Sushi tradisional biasanya menggunakan bahan utama...",
-        image: "https://upload.wikimedia.org/wikipedia/commons/6/60/Sushi_platter.jpg",
-        choices: ["Nasi berbumbu cuka", "Roti gandum", "Jagung rebus", "Mie soba"],
-        answer: 0
-      },
-      {
-        question: "Ibu kota Jepang adalah...",
+        question: "Apa nama genre anime yang ditujukan khusus untuk penonton pria remaja?",
         image: null,
-        choices: ["Osaka", "Kyoto", "Sapporo", "Tokyo"],
-        answer: 3
+        choices: ["Shojo", "Seinen", "Shonen", "Josei"],
+        answer: 2,
+        explain:
+          "Shōnen ditujukan pada remaja laki-laki; berbeda dengan shōjo (remaja perempuan) atau seinen (dewasa muda)."
       },
       {
-        question: "Kuil merah terkenal dengan ribuan torii berada di...",
-        image: "https://upload.wikimedia.org/wikipedia/commons/0/0e/Fushimi_Inari-taisha_Kyoto_Japan.jpg",
-        choices: ["Nara", "Kyoto", "Nagoya", "Kobe"],
-        answer: 1
-      },
-      {
-        question: "Apa arti 'arigatou' (ありがとう)?",
+        question: 'Istilah "Loli" dalam budaya Jejepangan merupakan kependekan dari...',
         image: null,
-        choices: ["Selamat pagi", "Maaf", "Terima kasih", "Sampai jumpa"],
-        answer: 2
+        choices: ["Lolita", "Logic", "Lolipop", "Lonely"],
+        answer: 0,
+        explain:
+          "Istilah ini merujuk pada ‘Lolita’ dalam gaya busana dan trope karakter muda-imut dalam fandom, bukan arti harfiah bahasa Inggris lain."
       },
       {
-        question: "Katakana biasanya dipakai untuk...",
+        question:
+          'Anime "Neon Genesis Evangelion" dikenal sebagai karya yang merevolusi genre...',
         image: null,
-        choices: ["Kata serapan asing", "Nama zaman feodal", "Puisi klasik", "Kaligrafi tinta"],
-        answer: 0
+        choices: ["Horor", "Mecha (Robot)", "Musikal", "Olahraga"],
+        answer: 1,
+        explain:
+          "Evangelion memopulerkan mecha psikologis: pilot, mitologi, dan konflik batin setara pentingnya dengan pertarungan robot."
       },
       {
-        question: "Apa nama kereta cepat Jepang?",
-        image: "https://upload.wikimedia.org/wikipedia/commons/8/8e/Tokaido_Shinkansen_N700A.jpg",
-        choices: ["Metroline", "Shinkansen", "Skyrail", "Nihon Express"],
-        answer: 1
-      },
-      {
-        question: "Festival bunga sakura biasa disebut...",
+        question:
+          "Apa nama pedang yang sering dibawa Ninja untuk misi rahasia, yang bentuknya lebih pendek dari Katana?",
         image: null,
-        choices: ["Matsuri Yuki", "Hanabi", "Hanami", "Kagura"],
-        answer: 2
+        choices: ["Zanbato", "Nagimaki", "Kama", "Ninjato"],
+        answer: 3,
+        explain:
+          "Ninjato (pedang ninja) digambarkan lebih pendek dan lurus agar praktis untuk dibawa tersembunyi dalam misi."
       },
       {
-        question: "Samurai mengikuti kode etik yang dikenal sebagai...",
+        question:
+          'Dalam industri musik Jepang (J-Pop), sistem "Graduation" biasanya diterapkan pada...',
         image: null,
-        choices: ["Bushido", "Kabuki", "Bonsai", "Onigiri"],
-        answer: 0
+        choices: ["Grup Idol", "Band Rock", "Penyanyi Solo", "Komposer Musik"],
+        answer: 0,
+        explain:
+          "‘Graduation’ di dunia idol merujuk pada anggota yang resmi keluar grup, sering dengan suasana emosional bagi penggemar."
       },
       {
-        question: "Makanan Jepang berbentuk bola nasi isi ini bernama...",
-        image: "https://upload.wikimedia.org/wikipedia/commons/6/61/Onigiri.jpg",
-        choices: ["Takoyaki", "Onigiri", "Tempura", "Dango"],
-        answer: 1
-      },
-      {
-        question: "Dalam bahasa Jepang, angka 'ni' berarti...",
+        question:
+          'Apa fungsi utama dari "Noren" (tirai kain) yang digantung di depan pintu masuk restoran Jepang?',
         image: null,
-        choices: ["Satu", "Dua", "Tiga", "Empat"],
-        answer: 1
+        choices: [
+          "Tempat menempelkan menu makanan",
+          "Sebagai pengganti pintu kayu",
+          "Menandakan bahwa toko sedang buka",
+          "Hanya untuk hiasan agar terlihat kuno"
+        ],
+        answer: 2,
+        explain:
+          "Noren memberi privasi ringan sekaligus isyarat bahwa usaha buka; warna atau merek juga memperkuat identitas toko."
       },
       {
-        question: "Kota yang dikenal sebagai bekas ibu kota kuno Jepang adalah...",
+        question:
+          'Istilah "Tsundere" merujuk pada perkembangan karakter yang awalnya bersifat...',
         image: null,
-        choices: ["Kyoto", "Yokohama", "Fukuoka", "Sendai"],
-        answer: 0
+        choices: [
+          "Kasar/Galak menjadi penuh kasih sayang",
+          "Pendiam menjadi sangat cerewet",
+          "Kutu buku menjadi atlet",
+          "Sangat baik namun ternyata jahat"
+        ],
+        answer: 0,
+        explain:
+          "Tsundere menggabungkan sikap ‘tsun’ (keras dingin) dan ‘dere’ (hangat); karakter perlahan menunjukkan perhatian."
       },
       {
-        question: "Karakter Jepang yang dipinjam dari Tiongkok disebut...",
+        question:
+          "Kota Kyoto dikenal sebagai pusat budaya tradisional Jepang karena dulunya berfungsi sebagai...",
         image: null,
-        choices: ["Romaji", "Kana", "Kanji", "Furigana"],
-        answer: 2
+        choices: [
+          "Pusat industri teknologi tercanggih",
+          "Ibu kota kekaisaran selama lebih dari 1000 tahun",
+          "Satu-satunya kota yang tidak memiliki kuil",
+          "Pelabuhan utama perdagangan luar negeri"
+        ],
+        answer: 1,
+        explain:
+          "Kyoto menjadi ibu kota kekaisaran selama berabad-abad sebelum Tokyo, sehingga banyak kuil, taman, dan warisan kerajinan."
       },
       {
-        question: "Apa nama seni melipat kertas dari Jepang?",
-        image: "https://upload.wikimedia.org/wikipedia/commons/e/e0/Origami-crane.jpg",
-        choices: ["Ikebana", "Shodo", "Origami", "Kendo"],
-        answer: 2
-      },
-      {
-        question: "Bela diri modern Jepang yang menekankan lemparan adalah...",
+        question: "Apa sebutan untuk komikus profesional di Jepang?",
         image: null,
-        choices: ["Judo", "Aikido", "Karate", "Kyudo"],
-        answer: 0
+        choices: ["Gaka", "Hissha", "Mangaka", "Gensakusha"],
+        answer: 2,
+        explain:
+          "Mangaka adalah pencipta manga: menggabungkan naskah dan gambar panel, sering dengan tim asisten."
       },
       {
-        question: "Apa arti ucapan 'ohayou gozaimasu'?",
+        question:
+          "Seni menata bunga khas Jepang yang memperhatikan harmoni dan garis disebut...",
         image: null,
-        choices: ["Selamat malam", "Selamat pagi", "Selamat makan", "Permisi"],
-        answer: 1
+        choices: ["Bonsai", "Ikebana", "Sado", "Ukiyo-e"],
+        answer: 1,
+        explain:
+          "Ikebana adalah seni merangkai bunga dengan aturan ruang, sudut, dan ‘musim’ yang diwakili tanaman."
       },
       {
-        question: "Kimono secara tradisional dikenakan dengan ikat pinggang bernama...",
-        image: "https://upload.wikimedia.org/wikipedia/commons/3/3e/Kimono_and_obi.jpg",
-        choices: ["Hakama", "Tabi", "Obi", "Yukata"],
-        answer: 2
-      },
-      {
-        question: "Pulau terbesar di Jepang adalah...",
+        question:
+          'Perusahaan gim asal Jepang yang menciptakan karakter ikonik "Mario" dan "Link" adalah...',
         image: null,
-        choices: ["Hokkaido", "Shikoku", "Honshu", "Kyushu"],
-        answer: 2
-      },
-      {
-        question: "Manga adalah istilah Jepang untuk...",
-        image: null,
-        choices: ["Animasi TV", "Komik", "Novel sejarah", "Lagu pop"],
-        answer: 1
-      },
-      {
-        question: "Papan permainan strategi klasik Jepang bernama...",
-        image: null,
-        choices: ["Mahjong", "Go", "Shogi", "Reversi"],
-        answer: 2
-      },
-      {
-        question: "Apa nama sup berbasis miso yang populer di Jepang?",
-        image: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Miso_Soup_001.jpg",
-        choices: ["Sukiyaki", "Miso shiru", "Udon", "Chawanmushi"],
-        answer: 1
-      },
-      {
-        question: "Kata Jepang 'inu' (犬) berarti...",
-        image: null,
-        choices: ["Kucing", "Burung", "Ikan", "Anjing"],
-        answer: 3
-      },
-      {
-        question: "Tokyo Tower terinspirasi desain menara dari kota...",
-        image: "https://upload.wikimedia.org/wikipedia/commons/9/9e/Tokyo_Tower_and_around_Skyscrapers.jpg",
-        choices: ["London", "Paris", "New York", "Roma"],
-        answer: 1
+        choices: ["Sony", "Sega", "Bandai Namco", "Nintendo"],
+        answer: 3,
+        explain:
+          "Nintendo, bermarkas di Kyoto, menciptakan Mario, Zelda, dan banyak IP konsol ikonik lainnya."
       }
     ];
 
     const SESSION_LENGTH = 5;
     const LABELS = ["A", "B", "C", "D"];
+
+    const appRoot = document.querySelector(".app");
+    let answerFxTimer = null;
+
+    function flashAnswerFx(kind) {
+      if (!appRoot) return;
+      appRoot.classList.remove("fx-correct", "fx-wrong");
+      void appRoot.offsetWidth;
+      appRoot.classList.add(kind === "correct" ? "fx-correct" : "fx-wrong");
+      clearTimeout(answerFxTimer);
+      answerFxTimer = setTimeout(() => {
+        appRoot.classList.remove("fx-correct", "fx-wrong");
+      }, 1000);
+    }
 
     const screenHome = document.getElementById("screen-home");
     const screenQuiz = document.getElementById("screen-quiz");
@@ -601,8 +914,8 @@
     let currentIndex = 0;
     let score = 0;
     let answered = false;
-    const correctAudio = new Audio("./benar.mp3.mpeg");
-    const wrongAudio = new Audio("./salah.mp3.mpeg");
+    const correctAudio = new Audio("./Asset/Sound/benar.mp3.mpeg");
+    const wrongAudio = new Audio("./Asset/Sound/salah.mp3.mpeg");
     let audioCtx = null;
 
     correctAudio.preload = "auto";
@@ -829,17 +1142,26 @@
         choiceButtons[chosenIndex].classList.add("wrong");
       }
 
+      const correctLetter = LABELS[item.answer];
+      const correctText = item.choices[item.answer];
+      const explain = typeof item.explain === "string" ? item.explain.trim() : "";
+
       if (isCorrect) {
         score += 1;
         scoreLabel.textContent = `Skor: ${score}`;
-        feedback.textContent = "Benar! よくできました。";
+        feedback.textContent = explain
+          ? `Benar, jawabannya adalah opsi ${correctLetter} (${correctText}). ${explain}`
+          : `Benar, jawabannya adalah opsi ${correctLetter} (${correctText}).`;
         feedback.classList.add("ok");
         playCorrectSfx();
+        flashAnswerFx("correct");
       } else {
-        const correctText = item.choices[item.answer];
-        feedback.textContent = `Salah. Jawaban benar: ${LABELS[item.answer]}. ${correctText}`;
+        feedback.textContent = explain
+          ? `Salah. Jawaban yang benar adalah opsi ${correctLetter} (${correctText}). ${explain}`
+          : `Salah. Jawaban yang benar adalah opsi ${correctLetter} (${correctText}).`;
         feedback.classList.add("bad");
         playWrongSfx();
+        flashAnswerFx("wrong");
       }
 
       quizCard.classList.remove("pulse");
@@ -864,12 +1186,12 @@
       correctLine.textContent = `✅ Correct: ${score} / ${SESSION_LENGTH}`;
       wrongLine.textContent = `❌ Wrong: ${wrong} / ${SESSION_LENGTH}`;
 
-      if (score === 5) {
+      if (score === SESSION_LENGTH) {
         resultNote.textContent = "Sugoi! Nilai sempurna! 🌸";
-      } else if (score >= 3) {
+      } else if (score >= Math.ceil(SESSION_LENGTH * 0.6)) {
         resultNote.textContent = "Bagus! Pengetahuanmu tentang Jepang kuat.";
       } else {
-        resultNote.textContent = "Terus belajar, pasti makin jago! がんばって！";
+        resultNote.textContent = "Terus belajar, pasti makin jago. Tetap semangat!";
       }
 
       switchScreen(screenResult);
